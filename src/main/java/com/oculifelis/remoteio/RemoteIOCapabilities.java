@@ -1,0 +1,42 @@
+package com.oculifelis.remoteio;
+
+import com.oculifelis.remoteio.block.RemoteInterfaceBlockEntity;
+import com.oculifelis.remoteio.block.WaterReservoirBlockEntity;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+
+/** Registers block capability providers for Remote Interface proxying and Water Reservoir fluid supply. */
+public final class RemoteIOCapabilities {
+    public static void init(IEventBus modBus) {
+        modBus.addListener(RemoteIOCapabilities::onRegisterCapabilities);
+    }
+
+    private static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(
+                Capabilities.Item.BLOCK,
+                RemoteIORegistry.REMOTE_INTERFACE_BE.get(),
+                RemoteInterfaceBlockEntity::getProxiedItemHandler
+        );
+        event.registerBlockEntity(
+                Capabilities.Fluid.BLOCK,
+                RemoteIORegistry.REMOTE_INTERFACE_BE.get(),
+                RemoteInterfaceBlockEntity::getProxiedFluidHandler
+        );
+        event.registerBlockEntity(
+                Capabilities.Energy.BLOCK,
+                RemoteIORegistry.REMOTE_INTERFACE_BE.get(),
+                RemoteInterfaceBlockEntity::getProxiedEnergyHandler
+        );
+        if (RemoteIOConfig.WATER_RESERVOIR) {
+            event.registerBlockEntity(
+                    Capabilities.Fluid.BLOCK,
+                    RemoteIORegistry.WATER_RESERVOIR_BE.get(),
+                    WaterReservoirBlockEntity::getFluidHandler
+            );
+        }
+    }
+
+    private RemoteIOCapabilities() {
+    }
+}

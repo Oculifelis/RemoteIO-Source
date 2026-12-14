@@ -1,0 +1,7 @@
+{
+  "item": "remoteio:item_transfer_chip",
+  "kind": "transfer",
+  "capability": "item",
+  "max_range": 0,
+  "cross_dimension": true
+}

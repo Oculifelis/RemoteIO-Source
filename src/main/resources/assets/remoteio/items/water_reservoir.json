@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "remoteio:block/water_reservoir_inactive"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "#remoteio:remote_interfaces",
+    "minecraft:air",
+    "minecraft:barrier",
+    "minecraft:spawner",
+    "minecraft:end_portal",
+    "minecraft:nether_portal",
+    "minecraft:end_gateway"
+  ]
+}

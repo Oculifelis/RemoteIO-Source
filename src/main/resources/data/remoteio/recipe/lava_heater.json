@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "registry": "minecraft:item",
+      "value": "remoteio:lava_heater"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SIS",
+    "ILI",
+    "SIS"
+  ],
+  "key": {
+    "S": "minecraft:stone",
+    "I": "minecraft:iron_bars",
+    "L": "minecraft:lava_bucket"
+  },
+  "result": {
+    "id": "remoteio:lava_heater",
+    "count": 1
+  }
+}

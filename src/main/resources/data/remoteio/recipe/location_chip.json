@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R",
+    "P",
+    "G"
+  ],
+  "key": {
+    "R": "minecraft:redstone",
+    "P": "minecraft:paper",
+    "G": "minecraft:gold_nugget"
+  },
+  "result": {
+    "id": "remoteio:location_chip",
+    "count": 1
+  }
+}

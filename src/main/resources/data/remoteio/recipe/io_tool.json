@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "RSI",
+    "IR "
+  ],
+  "key": {
+    "I": "#c:ingots/iron",
+    "R": "minecraft:redstone",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "remoteio:io_tool",
+    "count": 1
+  }
+}

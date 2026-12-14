@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "registry": "minecraft:item",
+      "value": "remoteio:intelligent_workbench"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:crafting_table",
+    "remoteio:location_chip"
+  ],
+  "result": {
+    "id": "remoteio:intelligent_workbench",
+    "count": 1
+  }
+}
