@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "remoteio:water_reservoir",
+      "required": false
+    }
+  ]
+}

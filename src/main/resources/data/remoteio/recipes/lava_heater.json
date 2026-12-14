@@ -1,0 +1,30 @@
+{
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "remoteio:lava_heater"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SIS",
+    "ILI",
+    "SIS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stone"
+    },
+    "I": {
+      "item": "minecraft:iron_bars"
+    },
+    "L": {
+      "item": "minecraft:lava_bucket"
+    }
+  },
+  "result": {
+    "item": "remoteio:lava_heater",
+    "count": 1
+  }
+}

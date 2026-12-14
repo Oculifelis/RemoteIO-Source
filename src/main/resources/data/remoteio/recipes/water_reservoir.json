@@ -1,0 +1,30 @@
+{
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "remoteio:water_reservoir"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGS",
+    "GWG",
+    "SGS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stone"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "W": {
+      "item": "minecraft:water_bucket"
+    }
+  },
+  "result": {
+    "item": "remoteio:water_reservoir",
+    "count": 1
+  }
+}

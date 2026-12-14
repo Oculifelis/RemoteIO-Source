@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "remoteio:intelligent_workbench",
+      "required": false
+    }
+  ]
+}

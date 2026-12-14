@@ -1,0 +1,22 @@
+{
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "remoteio:intelligent_workbench"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:crafting_table"
+    },
+    {
+      "item": "remoteio:location_chip"
+    }
+  ],
+  "result": {
+    "item": "remoteio:intelligent_workbench",
+    "count": 1
+  }
+}

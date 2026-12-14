@@ -1,0 +1,11 @@
+{
+  "title": "Re:RemoteIO",
+  "icon": "remoteio:remote_interface",
+  "chapters": [
+    {
+      "id": "field_guide",
+      "title": "Re:RemoteIO",
+      "icon": "remoteio:remote_interface"
+    }
+  ]
+}

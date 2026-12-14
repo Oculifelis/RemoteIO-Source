@@ -1,0 +1,87 @@
+package com.oculifelis.remoteio.item;
+
+import com.oculifelis.remoteio.RemoteIOTags;
+import com.oculifelis.remoteio.data.ChipDefinition;
+import com.oculifelis.remoteio.data.ChipRules;
+import com.oculifelis.remoteio.data.StackData;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+
+/** Transfer or Upgrade chip whose rules come from {@code data/<ns>/remoteio/chips/*.json}. */
+public class ChipItem extends Item {
+    public ChipItem(Properties properties) {
+        super(properties);
+    }
+
+    /** Sneak-right-click a block with a Simple Camouflage chip to store that block as its look. */
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Player player = context.getPlayer();
+        ItemStack stack = context.getItemInHand();
+        ChipDefinition def = ChipRules.of(stack);
+        if (player == null || !player.isShiftKeyDown() || def == null
+                || !ChipDefinition.CAP_SIMPLE_CAMO.equals(def.capability())) {
+            return InteractionResult.PASS;
+        }
+        Level level = context.getLevel();
+        BlockState state = level.getBlockState(context.getClickedPos());
+        if (state.isAir() || state.is(RemoteIOTags.REMOTE_INTERFACES) || state.is(RemoteIOTags.CAMOUFLAGE_DENIED)) {
+            if (!level.isClientSide()) {
+                player.displayClientMessage(Component.translatable("chat.remoteio.camo.denied"), true);
+            }
+            return InteractionResult.FAIL;
+        }
+        if (!level.isClientSide()) {
+            if (stack.getCount() == 1) {
+                StackData.setCamo(stack, state);
+            } else {
+                ItemStack single = stack.split(1);
+                StackData.setCamo(single, state);
+                if (!player.getInventory().add(single)) {
+                    player.drop(single, false);
+                }
+            }
+            player.displayClientMessage(Component.translatable("chat.remoteio.camo.set", state.getBlock().getName()), true);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+        ChipDefinition def = ChipRules.of(stack);
+        if (def == null) {
+            return;
+        }
+        String kindKey = def.kind() == ChipDefinition.Kind.UPGRADE
+                ? "tooltip.remoteio.chip.upgrade"
+                : "tooltip.remoteio.chip.transfer";
+        tooltip.add(Component.translatable(kindKey, def.capability()).withStyle(ChatFormatting.AQUA));
+        if (def.maxRange() > 0) {
+            tooltip.add(Component.translatable("tooltip.remoteio.chip.range", def.maxRange())
+                    .withStyle(ChatFormatting.GRAY));
+        } else {
+            tooltip.add(Component.translatable("tooltip.remoteio.chip.range_unlimited")
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        if (!def.crossDimension()) {
+            tooltip.add(Component.translatable("tooltip.remoteio.chip.same_dim")
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        }
+        BlockState camo = StackData.camo(stack);
+        if (camo != null) {
+            tooltip.add(Component.translatable("tooltip.remoteio.camo", camo.getBlock().getName())
+                    .withStyle(ChatFormatting.GRAY));
+        }
+    }
+}

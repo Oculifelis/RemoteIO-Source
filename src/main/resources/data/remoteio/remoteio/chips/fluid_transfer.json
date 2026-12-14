@@ -1,0 +1,7 @@
+{
+  "item": "remoteio:fluid_transfer_chip",
+  "kind": "transfer",
+  "capability": "fluid",
+  "max_range": 0,
+  "cross_dimension": true
+}

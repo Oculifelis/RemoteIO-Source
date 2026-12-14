@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "remoteio:lava_heater",
+      "required": false
+    }
+  ]
+}

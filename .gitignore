@@ -1,0 +1,9 @@
+build/
+.gradle/
+run*/
+logs/
+libs/
+*.log
+.idea/
+*.iml
+DECISIONS.md

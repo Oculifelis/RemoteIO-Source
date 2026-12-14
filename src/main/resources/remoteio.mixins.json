@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.oculifelis.remoteio.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "remoteio.refmap.json",
+  "mixins": [
+    "PlayerRemoteReachMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

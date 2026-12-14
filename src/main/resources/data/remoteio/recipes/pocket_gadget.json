@@ -1,0 +1,33 @@
+{
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "remoteio:pocket_gadget"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "ECE",
+    " T "
+  ],
+  "key": {
+    "I": {
+      "item": "remoteio:remote_interface"
+    },
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "C": {
+      "item": "remoteio:location_chip"
+    },
+    "T": {
+      "item": "remoteio:wireless_transmitter"
+    }
+  },
+  "result": {
+    "item": "remoteio:pocket_gadget",
+    "count": 1
+  }
+}

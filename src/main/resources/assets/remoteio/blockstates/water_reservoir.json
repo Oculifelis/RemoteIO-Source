@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "remoteio:block/water_reservoir_inactive"
+    },
+    "active=true": {
+      "model": "remoteio:block/water_reservoir_active"
+    }
+  }
+}

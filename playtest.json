@@ -1,0 +1,32 @@
+{
+ "modid": "remoteio",
+ "craft": true,
+ "menus": {},
+ "setup": [],
+ "loop": [
+  "cmd setblock 0 -60 -8 remoteio:remote_interface",
+  "cmd tp @a 0.5 -60 -6.5 180 40",
+  "cmd clear @a",
+  "give remoteio:io_tool",
+  "hold 0",
+  "wait 10",
+  "sneak on",
+  "use 0 -60 -8 south",
+  "wait 10",
+  "expectmenu menu opens remote_interface with IO Tool | remoteio:remote_interface",
+  "dump",
+  "close",
+  "sneak off",
+  "give remoteio:location_chip",
+  "give remoteio:item_transfer_chip",
+  "hold 0"
+ ],
+ "client_run_dir": "run",
+ "selftest_reason": "The tests are NeoForge GameTests (58), run by runGameTestServer in the same jobrunner job; there is no separate selftest switch.",
+ "menu_note": "The Remote Interface menu opens on sneak + IO Tool, not a bare hand, so it is checked in loop.",
+ "log_allow": [
+  "No key layers in MapLike",
+  "java.net.preferIPv6Addresses"
+ ],
+ "log_allow_reason": "'No key layers' comes with every dedicated server in the dev setup (empty generator settings in run-server). The preferIPv6Addresses line is a netty warning about the dev launch's JVM property. Neither comes from this mod; other mods allow both."
+}

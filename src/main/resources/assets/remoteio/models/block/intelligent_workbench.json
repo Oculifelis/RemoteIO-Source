@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_top",
+  "textures": {
+    "top": "remoteio:block/intelligent_workbench_top",
+    "side": "remoteio:block/intelligent_workbench_side"
+  }
+}

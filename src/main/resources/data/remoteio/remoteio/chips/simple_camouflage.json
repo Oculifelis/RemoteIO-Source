@@ -1,0 +1,7 @@
+{
+  "item": "remoteio:simple_camouflage_upgrade",
+  "kind": "upgrade",
+  "capability": "simple_camo",
+  "max_range": 0,
+  "cross_dimension": true
+}

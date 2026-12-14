@@ -1,0 +1,30 @@
+{
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "remoteio:skylight"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGS",
+    "GRG",
+    "S S"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stone"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "remoteio:skylight",
+    "count": 1
+  }
+}

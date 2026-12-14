@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "remoteio:block/lava_heater_inactive"
+    },
+    "active=true": {
+      "model": "remoteio:block/lava_heater_active"
+    }
+  }
+}
