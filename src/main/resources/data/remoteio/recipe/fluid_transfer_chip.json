@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "registry": "minecraft:item",
+      "value": "remoteio:fluid_transfer_chip"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "ICI"
+  ],
+  "key": {
+    "B": "remoteio:blank_plate",
+    "I": "minecraft:bucket",
+    "C": "remoteio:location_chip"
+  },
+  "result": {
+    "id": "remoteio:fluid_transfer_chip",
+    "count": 1
+  }
+}

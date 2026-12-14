@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "bound=false": {
+      "type": "remoteio:camo",
+      "base": {
+        "model": "remoteio:block/remote_interface_unbound"
+      }
+    },
+    "bound=true": {
+      "type": "remoteio:camo",
+      "base": {
+        "model": "remoteio:block/remote_interface_bound"
+      }
+    }
+  }
+}

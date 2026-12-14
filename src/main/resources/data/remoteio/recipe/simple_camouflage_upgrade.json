@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "registry": "minecraft:item",
+      "value": "remoteio:simple_camouflage_upgrade"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "GCG"
+  ],
+  "key": {
+    "B": "remoteio:blank_plate",
+    "G": "minecraft:glass",
+    "C": "remoteio:location_chip"
+  },
+  "result": {
+    "id": "remoteio:simple_camouflage_upgrade",
+    "count": 1
+  }
+}

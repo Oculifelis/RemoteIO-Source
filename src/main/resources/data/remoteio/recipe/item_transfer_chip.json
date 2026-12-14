@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "ICI"
+  ],
+  "key": {
+    "B": "remoteio:blank_plate",
+    "I": "minecraft:chest",
+    "C": "remoteio:location_chip"
+  },
+  "result": {
+    "id": "remoteio:item_transfer_chip",
+    "count": 1
+  }
+}

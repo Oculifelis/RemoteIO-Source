@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " E ",
+    "S  ",
+    "IRI"
+  ],
+  "key": {
+    "E": "minecraft:ender_pearl",
+    "S": "minecraft:stick",
+    "I": "#c:ingots/iron",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "remoteio:wireless_transmitter",
+    "count": 1
+  }
+}

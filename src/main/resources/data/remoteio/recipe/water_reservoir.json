@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "registry": "minecraft:item",
+      "value": "remoteio:water_reservoir"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGS",
+    "GWG",
+    "SGS"
+  ],
+  "key": {
+    "S": "minecraft:stone",
+    "G": "minecraft:glass",
+    "W": "minecraft:water_bucket"
+  },
+  "result": {
+    "id": "remoteio:water_reservoir",
+    "count": 1
+  }
+}
