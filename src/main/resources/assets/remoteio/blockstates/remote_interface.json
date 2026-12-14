@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "bound=false": {
+      "model": "remoteio:block/remote_interface_unbound"
+    },
+    "bound=true": {
+      "model": "remoteio:block/remote_interface_bound"
+    }
+  }
+}

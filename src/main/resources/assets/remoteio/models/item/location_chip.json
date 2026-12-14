@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "remoteio:item/location_chip"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "remoteio:bound": 1
+      },
+      "model": "remoteio:item/location_chip_bound"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "remoteio:remote_access_upgrade"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B",
+    "C",
+    "R"
+  ],
+  "key": {
+    "B": {
+      "item": "remoteio:blank_plate"
+    },
+    "C": {
+      "item": "remoteio:location_chip"
+    },
+    "R": {
+      "item": "remoteio:wireless_transmitter"
+    }
+  },
+  "result": {
+    "id": "remoteio:remote_access_upgrade",
+    "count": 1
+  }
+}

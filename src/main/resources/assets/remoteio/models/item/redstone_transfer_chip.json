@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "remoteio:item/redstone_transfer_chip"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "remoteio:block/skylight_closed"
+    },
+    "open=true": {
+      "model": "remoteio:block/skylight_open"
+    }
+  }
+}

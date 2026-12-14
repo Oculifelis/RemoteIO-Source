@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "remoteio:remote_camouflage_upgrade"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "ICI"
+  ],
+  "key": {
+    "B": {
+      "item": "remoteio:blank_plate"
+    },
+    "I": {
+      "item": "minecraft:ender_pearl"
+    },
+    "C": {
+      "item": "remoteio:location_chip"
+    }
+  },
+  "result": {
+    "id": "remoteio:remote_camouflage_upgrade",
+    "count": 1
+  }
+}
