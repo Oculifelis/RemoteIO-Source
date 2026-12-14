@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "registry": "minecraft:item",
+      "value": "remoteio:redstone_transfer_chip"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    " C ",
+    " I "
+  ],
+  "key": {
+    "B": "remoteio:blank_plate",
+    "I": "minecraft:redstone_block",
+    "C": "remoteio:location_chip"
+  },
+  "result": {
+    "id": "remoteio:redstone_transfer_chip",
+    "count": 1
+  }
+}

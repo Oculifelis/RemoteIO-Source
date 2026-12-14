@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "remoteio:remote_interface",
+    {
+      "id": "remoteio:skylight",
+      "required": false
+    },
+    {
+      "id": "remoteio:water_reservoir",
+      "required": false
+    },
+    {
+      "id": "remoteio:lava_heater",
+      "required": false
+    },
+    {
+      "id": "remoteio:intelligent_workbench",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "item": "remoteio:remote_access_upgrade",
+  "kind": "upgrade",
+  "capability": "remote_access",
+  "max_range": 0,
+  "cross_dimension": true
+}

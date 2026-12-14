@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III"
+  ],
+  "key": {
+    "I": "#c:ingots/iron"
+  },
+  "result": {
+    "id": "remoteio:blank_plate",
+    "count": 1
+  }
+}

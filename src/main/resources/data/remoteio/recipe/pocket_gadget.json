@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "registry": "minecraft:item",
+      "value": "remoteio:pocket_gadget"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "ECE",
+    " T "
+  ],
+  "key": {
+    "I": "remoteio:remote_interface",
+    "E": "minecraft:ender_pearl",
+    "C": "remoteio:location_chip",
+    "T": "remoteio:wireless_transmitter"
+  },
+  "result": {
+    "id": "remoteio:pocket_gadget",
+    "count": 1
+  }
+}

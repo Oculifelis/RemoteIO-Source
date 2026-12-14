@@ -1,0 +1,7 @@
+{
+  "item": "remoteio:redstone_transfer_chip",
+  "kind": "transfer",
+  "capability": "redstone",
+  "max_range": 0,
+  "cross_dimension": true
+}
