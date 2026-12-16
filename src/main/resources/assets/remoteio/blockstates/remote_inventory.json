@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "remoteio:block/remote_inventory_inactive"
+    },
+    "active=true": {
+      "model": "remoteio:block/remote_inventory_active"
+    }
+  }
+}

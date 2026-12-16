@@ -23,6 +23,7 @@ public class RemoteInterfaceScreen extends AbstractContainerScreen<RemoteInterfa
 
     private Boolean hasTexture;
     private Button unbindButton;
+    private Button pushButton;
 
     public RemoteInterfaceScreen(RemoteInterfaceMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 176);
@@ -39,8 +40,27 @@ public class RemoteInterfaceScreen extends AbstractContainerScreen<RemoteInterfa
         this.unbindButton = addRenderableWidget(Button.builder(
                         Component.translatable("container.remoteio.unbind"),
                         b -> click(RemoteInterfaceMenu.BUTTON_UNBIND))
-                .bounds(this.leftPos + 67, this.topPos + 62, 42, 14).build());
+                .bounds(this.leftPos + 63, this.topPos + 62, 50, 14).build());
         this.unbindButton.active = this.menu.isBound();
+        this.pushButton = addRenderableWidget(Button.builder(pushLabel(),
+                        b -> click(RemoteInterfaceMenu.BUTTON_ENERGY_PUSH))
+                .bounds(this.leftPos + 63, this.topPos + 78, 50, 14).build());
+        this.pushButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
+                Component.translatable("container.remoteio.push.tooltip")));
+        updatePushButton();
+    }
+
+    private Component pushLabel() {
+        return Component.translatable(this.menu.pushState() == 2
+                ? "container.remoteio.push.on" : "container.remoteio.push.off");
+    }
+
+    private void updatePushButton() {
+        if (this.pushButton != null) {
+            int state = this.menu.pushState();
+            this.pushButton.visible = state != 0;
+            this.pushButton.setMessage(pushLabel());
+        }
     }
 
     @Override
@@ -49,6 +69,7 @@ public class RemoteInterfaceScreen extends AbstractContainerScreen<RemoteInterfa
         if (this.unbindButton != null) {
             this.unbindButton.active = this.menu.isBound();
         }
+        updatePushButton();
     }
 
     private void click(int id) {

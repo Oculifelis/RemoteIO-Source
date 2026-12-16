@@ -7,7 +7,11 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SpawnEggItem;
+import com.oculifelis.remoteio.data.RemoteIORules;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
@@ -95,6 +99,37 @@ public final class RemoteInteraction {
             boolean checkPocketDeny,
             @Nullable GlobalPos interfacePos
     ) {
+        return activate(originLevel, originPos, player, target, face, maxRange, crossDimension, checkPocketDeny,
+                interfacePos, null);
+    }
+
+    /**
+     * Whether a held item may be passed to a far block. Only the block's own item handler runs, never the item's
+     * use, so nothing is placed at the player; the deny tag and spawn eggs fall back to an empty hand.
+     */
+    public static boolean canUseHeld(ItemStack held) {
+        return !held.isEmpty()
+                && RemoteIORules.get().remoteUseHeldItem()
+                && !held.is(RemoteIOTags.REMOTE_USE_DENIED)
+                && !(held.getItem() instanceof SpawnEggItem);
+    }
+
+    /**
+     * Uses the target block. With {@code heldHand} set and the item in that hand allowed by {@link #canUseHeld},
+     * the target's item handler runs first, then the empty-hand use when it asks for one.
+     */
+    public static InteractionResult activate(
+            ServerLevel originLevel,
+            BlockPos originPos,
+            Player player,
+            BoundLocation target,
+            Direction face,
+            int maxRange,
+            boolean crossDimension,
+            boolean checkPocketDeny,
+            @Nullable GlobalPos interfacePos,
+            @Nullable InteractionHand heldHand
+    ) {
         Status status = validate(originLevel, originPos, target, maxRange, crossDimension, checkPocketDeny);
         if (status != Status.OK) {
             notifyStatus(player, status);
@@ -104,13 +139,28 @@ public final class RemoteInteraction {
         if (targetLevel == null) {
             return InteractionResult.FAIL;
         }
+        String dim = target.dimension().identifier().toString();
+        boolean cancelled = interfacePos != null
+                ? RemoteIOEvents.post(new RemoteIOEvents.RemoteAccess(player, originLevel, interfacePos.pos(), dim, target.pos()))
+                : RemoteIOEvents.post(new RemoteIOEvents.AccessorUsed(player, originLevel, dim, target.pos()));
+        if (cancelled) {
+            return InteractionResult.FAIL;
+        }
         BlockState state = targetLevel.getBlockState(target.pos());
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(target.pos()), face, target.pos(), false);
         AbstractContainerMenu before = player.containerMenu;
         RemoteAccessSessions.beginPending(player, target);
         InteractionResult result;
         try {
-            result = state.useWithoutItem(targetLevel, player, hit);
+            ItemStack held = heldHand != null ? player.getItemInHand(heldHand) : ItemStack.EMPTY;
+            if (heldHand != null && canUseHeld(held)) {
+                result = state.useItemOn(held, targetLevel, player, heldHand, hit);
+                if (result instanceof InteractionResult.TryEmptyHandInteraction) {
+                    result = state.useWithoutItem(targetLevel, player, hit);
+                }
+            } else {
+                result = state.useWithoutItem(targetLevel, player, hit);
+            }
         } finally {
             RemoteAccessSessions.endPending();
         }

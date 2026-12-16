@@ -4,5 +4,9 @@
   "reservoir_interval_ticks": 20,
   "reservoir_push_mb": 1000,
   "heater_interval_ticks": 20,
-  "heater_burn_ticks": 200
+  "heater_burn_ticks": 200,
+  "max_push_rate": 100000,
+  "remote_use_held_item": true,
+  "inventory_max_range": 0,
+  "inventory_cross_dimension": true
 }

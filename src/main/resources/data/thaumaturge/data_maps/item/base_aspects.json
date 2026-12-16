@@ -429,6 +429,33 @@
           "amount": 2
         }
       ]
+    },
+    "remoteio:remote_inventory": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "thaumaturge"
+        },
+        {
+          "type": "neoforge:registered",
+          "registry": "minecraft:item",
+          "value": "remoteio:remote_inventory"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 2
+        }
+      ]
     }
   }
 }

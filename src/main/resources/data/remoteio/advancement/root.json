@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "remoteio:remote_interface"
+    },
+    "title": {
+      "translate": "advancements.remoteio.root.title"
+    },
+    "description": {
+      "translate": "advancements.remoteio.root.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "background": "minecraft:block/polished_blackstone_bricks"
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "remoteio:remote_interface"
+          }
+        ]
+      }
+    }
+  }
+}

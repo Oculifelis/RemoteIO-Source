@@ -28,6 +28,18 @@ public final class RemoteIOCapabilities {
                 RemoteIORegistry.REMOTE_INTERFACE_BE.get(),
                 RemoteInterfaceBlockEntity::getProxiedEnergyHandler
         );
+        if (RemoteIOConfig.REMOTE_INVENTORY) {
+            event.registerBlockEntity(
+                    Capabilities.Item.BLOCK,
+                    RemoteIORegistry.REMOTE_INVENTORY_BE.get(),
+                    com.oculifelis.remoteio.block.RemoteInventoryBlockEntity::getItemHandler
+            );
+            event.registerBlockEntity(
+                    Capabilities.Energy.BLOCK,
+                    RemoteIORegistry.REMOTE_INVENTORY_BE.get(),
+                    com.oculifelis.remoteio.block.RemoteInventoryBlockEntity::getEnergyHandler
+            );
+        }
         if (RemoteIOConfig.WATER_RESERVOIR) {
             event.registerBlockEntity(
                     Capabilities.Fluid.BLOCK,

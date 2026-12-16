@@ -5,7 +5,32 @@
     {
       "id": "field_guide",
       "title": "Re:RemoteIO",
-      "icon": "remoteio:remote_interface"
+      "icon": "remoteio:remote_interface",
+      "order": 0
+    },
+    {
+      "id": "tools",
+      "title": "Interface and tools",
+      "icon": "remoteio:io_tool",
+      "order": 1
+    },
+    {
+      "id": "chips",
+      "title": "Transfer Chips",
+      "icon": "remoteio:item_transfer_chip",
+      "order": 2
+    },
+    {
+      "id": "upgrades",
+      "title": "Upgrades and the Remote Accessor",
+      "icon": "remoteio:remote_access_upgrade",
+      "order": 3
+    },
+    {
+      "id": "blocks",
+      "title": "Other blocks",
+      "icon": "remoteio:remote_inventory",
+      "order": 4
     }
   ]
 }

@@ -1,15 +1,27 @@
 {
   "variants": {
-    "bound=false": {
+    "status=unbound": {
       "type": "remoteio:camo",
       "base": {
         "model": "remoteio:block/remote_interface_unbound"
       }
     },
-    "bound=true": {
+    "status=bound": {
       "type": "remoteio:camo",
       "base": {
         "model": "remoteio:block/remote_interface_bound"
+      }
+    },
+    "status=missing": {
+      "type": "remoteio:camo",
+      "base": {
+        "model": "remoteio:block/remote_interface_missing"
+      }
+    },
+    "status=refused": {
+      "type": "remoteio:camo",
+      "base": {
+        "model": "remoteio:block/remote_interface_refused"
       }
     }
   }
