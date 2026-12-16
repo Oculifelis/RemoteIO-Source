@@ -1,0 +1,10 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "registry": "minecraft:item",
+      "value": "remoteio:remote_inventory"
+    }
+  ],
+  "type": "remoteio:remote_inventory"
+}

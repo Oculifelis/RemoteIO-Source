@@ -1,0 +1,7 @@
+{
+  "item": "remoteio:essentia_transfer_chip",
+  "kind": "transfer",
+  "capability": "essentia",
+  "max_range": 0,
+  "cross_dimension": true
+}

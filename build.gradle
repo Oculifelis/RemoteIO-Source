@@ -36,6 +36,10 @@ def fundamentumJar = file("libs/${fundamentum_file}")
 if (!fundamentumJar.exists()) {
     throw new GradleException("RemoteIO needs libs/${fundamentum_file} (Fundamentum) to build.")
 }
+def thaumaturgeJar = file("libs/${thaumaturge_file}")
+if (!thaumaturgeJar.exists()) {
+    throw new GradleException("RemoteIO needs libs/${thaumaturge_file} (Thaumaturge, compile only) to build.")
+}
 def jadeJar = file("libs/${jade_file}")
 def hasJade = jadeJar.exists()
 if (!hasJade) {
@@ -45,6 +49,7 @@ if (!hasJade) {
 
 dependencies {
     implementation files(fundamentumJar)
+    compileOnly files(thaumaturgeJar)
     localRuntime "top.theillusivec4.curios:curios-neoforge:${curios_version}"
     compileOnly "mezz.jei:jei-${jei_mc}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${jei_mc}-neoforge-api:${jei_version}"

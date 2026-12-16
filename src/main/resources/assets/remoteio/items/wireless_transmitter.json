@@ -1,6 +1,15 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "remoteio:item/wireless_transmitter"
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "remoteio:bound_player",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "remoteio:item/wireless_transmitter_bound"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "remoteio:item/wireless_transmitter"
+    }
   }
 }
