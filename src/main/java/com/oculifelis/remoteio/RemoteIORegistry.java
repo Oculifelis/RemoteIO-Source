@@ -47,6 +47,11 @@ public final class RemoteIORegistry {
 
     public static final RegistryObject<MenuType<RemoteInterfaceMenu>> REMOTE_INTERFACE_MENU =
             MENUS.register("remote_interface", () -> new MenuType<>(RemoteInterfaceMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final RegistryObject<MenuType<com.oculifelis.remoteio.block.IntelligentWorkbenchMenu>> INTELLIGENT_WORKBENCH_MENU =
+            !RemoteIOConfig.INTELLIGENT_WORKBENCH
+            ? RegistryObject.create(RemoteIO.id("intelligent_workbench"), ForgeRegistries.MENU_TYPES)
+            : MENUS.register("intelligent_workbench",
+                    () -> new MenuType<>(com.oculifelis.remoteio.block.IntelligentWorkbenchMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     // Core block
     public static final RegistryObject<RemoteInterfaceBlock> REMOTE_INTERFACE = block(true,
@@ -97,17 +102,29 @@ public final class RemoteIORegistry {
                     .sound(SoundType.METAL)
                     .requiresCorrectToolForDrops());
 
+    public static final RegistryObject<com.oculifelis.remoteio.block.RemoteInventoryBlock> REMOTE_INVENTORY = block(RemoteIOConfig.REMOTE_INVENTORY,
+            "remote_inventory",
+            com.oculifelis.remoteio.block.RemoteInventoryBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(5.0F, 3.0F)
+                    .sound(SoundType.METAL)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(state -> state.getValue(com.oculifelis.remoteio.block.RemoteInventoryBlock.ACTIVE) ? 7 : 0));
+
     // Block items
     public static final RegistryObject<BlockItem> REMOTE_INTERFACE_ITEM = blockItem(true, "remote_interface", REMOTE_INTERFACE);
     public static final RegistryObject<BlockItem> SKYLIGHT_ITEM = blockItem(RemoteIOConfig.SKYLIGHT, "skylight", SKYLIGHT);
     public static final RegistryObject<BlockItem> WATER_RESERVOIR_ITEM = blockItem(RemoteIOConfig.WATER_RESERVOIR, "water_reservoir", WATER_RESERVOIR);
     public static final RegistryObject<BlockItem> LAVA_HEATER_ITEM = blockItem(RemoteIOConfig.LAVA_HEATER, "lava_heater", LAVA_HEATER);
+    public static final RegistryObject<com.oculifelis.remoteio.item.RemoteInventoryItem> REMOTE_INVENTORY_ITEM = item(RemoteIOConfig.REMOTE_INVENTORY, "remote_inventory",
+            () -> new com.oculifelis.remoteio.item.RemoteInventoryItem(REMOTE_INVENTORY.get(), new Item.Properties()));
     public static final RegistryObject<BlockItem> INTELLIGENT_WORKBENCH_ITEM = blockItem(RemoteIOConfig.INTELLIGENT_WORKBENCH, "intelligent_workbench", INTELLIGENT_WORKBENCH);
 
     // Core items & components
     public static final RegistryObject<Item> BLANK_PLATE = ITEMS.register("blank_plate", () -> new Item(new Item.Properties()));
-    public static final RegistryObject<Item> WIRELESS_TRANSMITTER = ITEMS.register(
-            "wireless_transmitter", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<com.oculifelis.remoteio.item.WirelessTransmitterItem> WIRELESS_TRANSMITTER = ITEMS.register(
+            "wireless_transmitter", () -> new com.oculifelis.remoteio.item.WirelessTransmitterItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<LocationChipItem> LOCATION_CHIP = ITEMS.register(
             "location_chip", () -> new LocationChipItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<PocketGadgetItem> POCKET_GADGET = item(RemoteIOConfig.REMOTE_ACCESS,
@@ -142,6 +159,21 @@ public final class RemoteIORegistry {
             ? RegistryObject.create(RemoteIO.id("intelligent_workbench"), ForgeRegistries.BLOCK_ENTITY_TYPES)
             : BLOCK_ENTITIES.register("intelligent_workbench",
                     () -> BlockEntityType.Builder.of(IntelligentWorkbenchBlockEntity::new, INTELLIGENT_WORKBENCH.get()).build(null));
+    public static final RegistryObject<BlockEntityType<com.oculifelis.remoteio.block.RemoteInventoryBlockEntity>> REMOTE_INVENTORY_BE = !RemoteIOConfig.REMOTE_INVENTORY
+            ? RegistryObject.create(RemoteIO.id("remote_inventory"), ForgeRegistries.BLOCK_ENTITY_TYPES)
+            : BLOCK_ENTITIES.register("remote_inventory",
+                    () -> BlockEntityType.Builder.of(com.oculifelis.remoteio.block.RemoteInventoryBlockEntity::new, REMOTE_INVENTORY.get()).build(null));
+
+    public static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> RECIPE_SERIALIZERS =
+            DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, RemoteIO.MOD_ID);
+    public static final RegistryObject<net.minecraft.world.item.crafting.RecipeSerializer<com.oculifelis.remoteio.crafting.LocationChipCopyRecipe>>
+            LOCATION_CHIP_COPY = RECIPE_SERIALIZERS.register("location_chip_copy",
+                    () -> com.oculifelis.remoteio.crafting.LocationChipCopyRecipe.SERIALIZER);
+    public static final RegistryObject<net.minecraft.world.item.crafting.RecipeSerializer<com.oculifelis.remoteio.crafting.RemoteInventoryRecipe>>
+            REMOTE_INVENTORY_RECIPE = !RemoteIOConfig.REMOTE_INVENTORY
+            ? RegistryObject.create(RemoteIO.id("remote_inventory"), ForgeRegistries.RECIPE_SERIALIZERS)
+            : RECIPE_SERIALIZERS.register("remote_inventory",
+                    () -> com.oculifelis.remoteio.crafting.RemoteInventoryRecipe.SERIALIZER);
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("remoteio",
             () -> CreativeModeTab.builder()
@@ -162,6 +194,7 @@ public final class RemoteIORegistry {
                                 IO_TOOL,
                                 BLANK_PLATE,
                                 WIRELESS_TRANSMITTER,
+                                REMOTE_INVENTORY_ITEM,
                                 SKYLIGHT_ITEM,
                                 WATER_RESERVOIR_ITEM,
                                 LAVA_HEATER_ITEM,
@@ -199,6 +232,7 @@ public final class RemoteIORegistry {
         BLOCK_ENTITIES.register(modBus);
         TABS.register(modBus);
         MENUS.register(modBus);
+        RECIPE_SERIALIZERS.register(modBus);
     }
 
     private RemoteIORegistry() {

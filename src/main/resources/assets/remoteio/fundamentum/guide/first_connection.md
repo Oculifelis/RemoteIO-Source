@@ -3,7 +3,6 @@ title: Connect a distant chest
 chapter: field_guide
 icon: remoteio:remote_interface
 order: 0
-items: remoteio:remote_interface, remoteio:location_chip, remoteio:io_tool, remoteio:item_transfer_chip
 ---
 # Connect a distant chest
 

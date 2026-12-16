@@ -86,6 +86,15 @@ public class LocationChipItem extends Item {
             }
             if (!level.isClientSide()) {
                 RemoteInterfaceBlockEntity.BindResult result = iface.bind(loc);
+                if (result == RemoteInterfaceBlockEntity.BindResult.BOUND) {
+                    com.oculifelis.remoteio.RemoteIOEvents.post(new com.oculifelis.remoteio.RemoteIOEvents.InterfaceBound(
+                            player, (net.minecraft.server.level.ServerLevel) level, pos.immutable(),
+                            loc.dimension().location().toString(), loc.pos()));
+                    if (!loc.dimension().equals(level.dimension())) {
+                        com.oculifelis.remoteio.RemoteIOAdvancements.award(player,
+                                com.oculifelis.remoteio.RemoteIOAdvancements.CROSS_DIMENSION);
+                    }
+                }
                 switch (result) {
                     case BOUND -> player.displayClientMessage(Component.translatable("chat.remoteio.target.load",
                             loc.pos().getX(), loc.pos().getY(), loc.pos().getZ()), true);

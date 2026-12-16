@@ -7,6 +7,8 @@ import com.oculifelis.remoteio.block.LavaHeaterBlock;
 import com.oculifelis.remoteio.block.LavaHeaterBlockEntity;
 import com.oculifelis.remoteio.block.RemoteInterfaceBlock;
 import com.oculifelis.remoteio.block.RemoteInterfaceBlockEntity;
+import com.oculifelis.remoteio.block.RemoteInventoryBlock;
+import com.oculifelis.remoteio.block.RemoteInventoryBlockEntity;
 import com.oculifelis.remoteio.block.WaterReservoirBlock;
 import com.oculifelis.remoteio.block.WaterReservoirBlockEntity;
 import com.oculifelis.remoteio.data.BoundLocation;
@@ -45,6 +47,9 @@ public class RemoteIOJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(Data.INSTANCE, RemoteInterfaceBlockEntity.class);
         registration.registerBlockDataProvider(Data.INSTANCE, WaterReservoirBlockEntity.class);
         registration.registerBlockDataProvider(Data.INSTANCE, LavaHeaterBlockEntity.class);
+        if (RemoteIOConfig.REMOTE_INVENTORY) {
+            registration.registerBlockDataProvider(Data.INSTANCE, RemoteInventoryBlockEntity.class);
+        }
     }
 
     @Override
@@ -55,6 +60,9 @@ public class RemoteIOJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(Provider.INSTANCE, RemoteInterfaceBlock.class);
         registration.registerBlockComponent(Provider.INSTANCE, WaterReservoirBlock.class);
         registration.registerBlockComponent(Provider.INSTANCE, LavaHeaterBlock.class);
+        if (RemoteIOConfig.REMOTE_INVENTORY) {
+            registration.registerBlockComponent(Provider.INSTANCE, RemoteInventoryBlock.class);
+        }
     }
 
     public enum Data implements IServerDataProvider<BlockAccessor> {
@@ -83,22 +91,25 @@ public class RemoteIOJadePlugin implements IWailaPlugin {
                                     target.pos().getX(), target.pos().getY(), target.pos().getZ(),
                                     target.dimension().location().toString()));
                         }
-                        lines.add(Component.translatable(iface.isTargetLoaded()
-                                ? "jade.remoteio.target_loaded" : "jade.remoteio.target_unloaded"));
+                        lines.add(Component.translatable(switch (iface.computeStatus()) {
+                            case REFUSED -> "jade.remoteio.target_refused";
+                            case MISSING -> iface.isTargetLoaded()
+                                    ? "jade.remoteio.target_missing" : "jade.remoteio.target_unloaded";
+                            default -> "jade.remoteio.target_loaded";
+                        }));
                     }
-                    if (!iface.chips().isEmpty()) {
-                        var chipLine = Component.translatable("jade.remoteio.chips_prefix");
-                        boolean first = true;
-                        for (ItemStack chip : iface.chips()) {
-                            if (!first) {
-                                chipLine = chipLine.append(", ");
-                            }
-                            first = false;
-                            chipLine = chipLine.append(chip.getHoverName());
-                        }
-                        lines.add(chipLine);
-                    }
+                    appendChips(lines, iface.chips());
                 }
+            } else if (accessor.getBlockEntity() instanceof RemoteInventoryBlockEntity inventory) {
+                if (inventory.owner() == null) {
+                    lines.add(Component.translatable("jade.remoteio.unbound"));
+                } else {
+                    lines.add(Component.translatable("tooltip.remoteio.owner", inventory.owner().name()));
+                    lines.add(Component.translatable(!inventory.ownerOnline() ? "jade.remoteio.player_offline"
+                            : inventory.activePlayer() != null ? "jade.remoteio.player_linked"
+                            : "jade.remoteio.player_out_of_range"));
+                }
+                appendChips(lines, inventory.chipStacks());
             } else if (accessor.getBlockEntity() instanceof WaterReservoirBlockEntity reservoir) {
                 lines.add(Component.translatable(reservoir.isActive()
                         ? "jade.remoteio.machine_active" : "jade.remoteio.reservoir_inactive"));
@@ -112,6 +123,22 @@ public class RemoteIOJadePlugin implements IWailaPlugin {
                 encoded.add(StringTag.valueOf(Component.Serializer.toJson(line)));
             }
             data.put(LINES_KEY, encoded);
+        }
+
+        private static void appendChips(List<Component> lines, List<ItemStack> chips) {
+            if (chips.isEmpty()) {
+                return;
+            }
+            var chipLine = Component.translatable("jade.remoteio.chips_prefix");
+            boolean first = true;
+            for (ItemStack chip : chips) {
+                if (!first) {
+                    chipLine = chipLine.append(", ");
+                }
+                first = false;
+                chipLine = chipLine.append(chip.getHoverName());
+            }
+            lines.add(chipLine);
         }
 
         @Override

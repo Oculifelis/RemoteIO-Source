@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "remoteio:item/wireless_transmitter"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "remoteio:bound": 1
+      },
+      "model": "remoteio:item/wireless_transmitter_bound"
+    }
+  ]
 }

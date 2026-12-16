@@ -57,6 +57,16 @@ public class RemoteInterfaceBlockEntity extends BlockEntity {
     public enum BindResult { BOUND, LOOP, DENIED }
     public enum InstallResult { INSTALLED, FULL, INVALID }
 
+    /** What the interface can see of its target: nothing bound, a usable block, nothing there or unloaded, or refused. */
+    public enum Status implements net.minecraft.util.StringRepresentable {
+        UNBOUND, BOUND, MISSING, REFUSED;
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
     public static final int CHIP_SLOTS = 9;
     /** Client chunk-mesh model property carrying the active camouflage block state. */
     public static final ModelProperty<BlockState> CAMO_PROPERTY = new ModelProperty<>();
@@ -64,12 +74,21 @@ public class RemoteInterfaceBlockEntity extends BlockEntity {
     private static final ThreadLocal<Set<GlobalPos>> ACTIVE_LOOKUPS = ThreadLocal.withInitial(HashSet::new);
     private static final Set<RemoteInterfaceBlockEntity> LIVE_INTERFACES =
             Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+    /** Interfaces loaded on the client, read by the link viewer. Touched only on the client thread. */
+    private static final Set<RemoteInterfaceBlockEntity> CLIENT_INTERFACES =
+            Collections.newSetFromMap(new WeakHashMap<>());
+
+    /** Loaded client-side interfaces, for the link viewer. */
+    public static List<RemoteInterfaceBlockEntity> clientInterfaces() {
+        return new ArrayList<>(CLIENT_INTERFACES);
+    }
 
     @Nullable
     private BoundLocation target;
     private final ChipInventory transferChips = new ChipInventory(ChipDefinition.Kind.TRANSFER, this::onChipsChanged);
     private final ChipInventory upgradeChips = new ChipInventory(ChipDefinition.Kind.UPGRADE, this::onChipsChanged);
     private int rotation;
+    private boolean energyPush;
     /** Camouflage shown on the client; computed on the server and synced. */
     @Nullable
     private BlockState camo;
@@ -88,6 +107,13 @@ public class RemoteInterfaceBlockEntity extends BlockEntity {
 
     /** Proxy handles given out to neighbours, each tied to the target handle it wraps. */
     private final Map<CapKey, CachedCap> proxyCaps = new HashMap<>();
+
+    /** Item handle made for a target block with a container but no block entity (a composter), and the state it saw. */
+    private record WorldlyCap(BlockState state, LazyOptional<IItemHandler> handle) {
+    }
+
+    /** Item handles given out for a worldly-container target, by queried side; invalidated like the proxy handles. */
+    private final Map<Direction, WorldlyCap> worldlyCaps = new HashMap<>();
 
     public RemoteInterfaceBlockEntity(BlockPos pos, BlockState state) {
         super(RemoteIORegistry.REMOTE_INTERFACE_BE.get(), pos, state);
@@ -155,6 +181,18 @@ public class RemoteInterfaceBlockEntity extends BlockEntity {
 
     public ChipInventory upgradeChips() {
         return upgradeChips;
+    }
+
+    /** Whether the Energy Transfer Chip pushes FE from the target into blocks next to the interface. */
+    public boolean energyPush() {
+        return energyPush;
+    }
+
+    public void setEnergyPush(boolean on) {
+        if (energyPush != on) {
+            energyPush = on;
+            setChanged();
+        }
     }
 
     public int rotation() {
@@ -235,7 +273,7 @@ public class RemoteInterfaceBlockEntity extends BlockEntity {
         this.trackedState = null;
         this.trackedAnalog = -1;
         this.tickInitialized = false;
-        syncBoundBlockState(true);
+        syncStatus(computeStatus());
         markUpdated();
         return BindResult.BOUND;
     }
@@ -249,9 +287,24 @@ public class RemoteInterfaceBlockEntity extends BlockEntity {
         this.trackedState = null;
         this.trackedAnalog = -1;
         this.tickInitialized = false;
-        syncBoundBlockState(false);
+        syncStatus(Status.UNBOUND);
         markUpdated();
         return true;
+    }
+
+    /** What {@link #installChip} would do with this stack, without changing anything. */
+    public InstallResult canInstallChip(ItemStack stack) {
+        ChipDefinition def = ChipRules.of(stack);
+        if (def == null) {
+            return InstallResult.INVALID;
+        }
+        ChipInventory inv = def.kind() == ChipDefinition.Kind.UPGRADE ? upgradeChips : transferChips;
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            if (inv.getItem(i).isEmpty()) {
+                return InstallResult.INSTALLED;
+            }
+        }
+        return InstallResult.FULL;
     }
 
     /** Puts one chip into the first free slot of the matching inventory. Duplicates are allowed, as in the original. */
@@ -342,7 +395,7 @@ public class RemoteInterfaceBlockEntity extends BlockEntity {
         if (chipKey == null || isRemoved()) {
             return super.getCapability(cap, side);
         }
-        Object[] uncached = new Object[1];
+        Object[] uncached = new Object[2];
         LazyOptional<T> source = proxyCapability(chipKey, side, false, (targetLevel, dir) -> {
             BlockEntity be = targetLevel.getBlockEntity(target.pos());
             if (be != null) {
@@ -353,14 +406,20 @@ public class RemoteInterfaceBlockEntity extends BlockEntity {
                 BlockState state = targetLevel.getBlockState(target.pos());
                 if (state.getBlock() instanceof WorldlyContainerHolder holder) {
                     uncached[0] = new SidedInvWrapper(holder.getContainer(state, targetLevel, target.pos()), dir);
+                    uncached[1] = state;
                 }
             }
             return null;
         });
         CapKey key = new CapKey(cap, side);
         if (uncached[0] != null) {
-            Object wrapper = uncached[0];
-            return LazyOptional.of(() -> wrapper).cast();
+            return worldlyHandle(side, (IItemHandler) uncached[0], (BlockState) uncached[1]).cast();
+        }
+        if (cap == ForgeCapabilities.ITEM_HANDLER) {
+            WorldlyCap stale = worldlyCaps.remove(side);
+            if (stale != null) {
+                stale.handle().invalidate();
+            }
         }
         CachedCap cached = proxyCaps.get(key);
         if (source == null) {
@@ -391,8 +450,37 @@ public class RemoteInterfaceBlockEntity extends BlockEntity {
         return proxy;
     }
 
+    /**
+     * Reuses the item handle for a worldly-container target while the target keeps the same state, so neighbours get one
+     * handle that is invalidated when it goes stale instead of a new untracked one per query.
+     */
+    private LazyOptional<IItemHandler> worldlyHandle(@Nullable Direction side, IItemHandler wrapper, BlockState state) {
+        CapKey key = new CapKey(ForgeCapabilities.ITEM_HANDLER, side);
+        CachedCap proxied = proxyCaps.remove(key);
+        if (proxied != null) {
+            proxied.proxy().invalidate();
+        }
+        WorldlyCap cached = worldlyCaps.get(side);
+        if (cached != null && cached.state() == state && cached.handle().isPresent()) {
+            return cached.handle();
+        }
+        if (cached != null) {
+            cached.handle().invalidate();
+        }
+        LazyOptional<IItemHandler> handle = LazyOptional.of(() -> wrapper);
+        worldlyCaps.put(side, new WorldlyCap(state, handle));
+        return handle;
+    }
+
     /** Invalidates every handle this interface has handed out so neighbours look the target up again. */
     public void invalidateProxyCapabilities() {
+        if (!worldlyCaps.isEmpty()) {
+            List<WorldlyCap> worldly = new ArrayList<>(worldlyCaps.values());
+            worldlyCaps.clear();
+            for (WorldlyCap entry : worldly) {
+                entry.handle().invalidate();
+            }
+        }
         if (proxyCaps.isEmpty()) {
             return;
         }
@@ -401,6 +489,15 @@ public class RemoteInterfaceBlockEntity extends BlockEntity {
         for (CachedCap entry : entries) {
             entry.proxy().invalidate();
         }
+    }
+
+    /**
+     * Looks up a capability on the target through the face the target was bound on, after the chip, range, loaded and
+     * deny checks. Used by compat proxies (essentia) that remap every side to that face.
+     */
+    @Nullable
+    public <T> T proxyOnBoundFace(String capabilityKey, BiFunction<ServerLevel, BlockPos, @Nullable T> lookup) {
+        return proxyCapability(capabilityKey, null, false, (targetLevel, face) -> lookup.apply(targetLevel, target.pos()));
     }
 
     /** Weak power the target gives out on the rotated side. Only the target's own output counts. */
@@ -422,6 +519,25 @@ public class RemoteInterfaceBlockEntity extends BlockEntity {
             return state.hasAnalogOutputSignal() ? state.getAnalogOutputSignal(targetLevel, target.pos()) : 0;
         });
         return result != null ? result : 0;
+    }
+
+    /** Server only: the current link status. */
+    public Status computeStatus() {
+        if (target == null) {
+            return Status.UNBOUND;
+        }
+        ServerLevel targetLevel = loadedTargetLevel();
+        if (targetLevel == null) {
+            return Status.MISSING;
+        }
+        BlockState state = targetLevel.getBlockState(target.pos());
+        if (state.isAir()) {
+            return Status.MISSING;
+        }
+        if (state.is(RemoteIOTags.REMOTE_INTERFACES) || state.is(RemoteIOTags.PROXY_DENIED)) {
+            return Status.REFUSED;
+        }
+        return Status.BOUND;
     }
 
     public boolean isTargetLoaded() {
@@ -480,10 +596,87 @@ public class RemoteInterfaceBlockEntity extends BlockEntity {
         }
     }
 
+    /**
+     * Moves up to the Energy Transfer Chip's push rate of FE from the target into the blocks around the interface, split
+     * evenly. Other Remote Interfaces and the target itself are skipped so FE never loops. Returns the FE moved.
+     */
+    public int pushEnergy() {
+        if (!energyPush || level == null || target == null) {
+            return 0;
+        }
+        ChipDefinition chip = findChip(ChipDefinition.CAP_ENERGY);
+        if (chip == null) {
+            return 0;
+        }
+        int rate = Math.min(chip.pushRate(), com.oculifelis.remoteio.data.RemoteIORules.get().maxPushRate());
+        if (rate <= 0) {
+            return 0;
+        }
+        IEnergyStorage source = getProxiedEnergyHandler(null);
+        if (source == null) {
+            return 0;
+        }
+        List<IEnergyStorage> sinks = new ArrayList<>(6);
+        boolean sameDim = target.dimension().equals(level.dimension());
+        for (Direction dir : Direction.values()) {
+            BlockPos np = worldPosition.relative(dir);
+            if (sameDim && np.equals(target.pos())) {
+                continue;
+            }
+            if (!level.isLoaded(np) || level.getBlockState(np).is(RemoteIOTags.REMOTE_INTERFACES)) {
+                continue;
+            }
+            BlockEntity sinkBe = level.getBlockEntity(np);
+            IEnergyStorage sink = sinkBe == null ? null
+                    : sinkBe.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY, dir.getOpposite()).orElse(null);
+            if (sink != null && sink != source && sink.canReceive()) {
+                sinks.add(sink);
+            }
+        }
+        if (sinks.isEmpty()) {
+            return 0;
+        }
+        // Even shares; whatever a full sink leaves goes round again to the ones still taking energy.
+        int moved = 0;
+        while (moved < rate && !sinks.isEmpty()) {
+            int share = Math.max(1, (rate - moved) / sinks.size());
+            boolean anySent = false;
+            java.util.Iterator<IEnergyStorage> it = sinks.iterator();
+            while (it.hasNext() && moved < rate) {
+                int want = Math.min(share, rate - moved);
+                int sent = sendEnergy(source, it.next(), want);
+                moved += sent;
+                anySent |= sent > 0;
+                if (sent < want) {
+                    it.remove();
+                }
+            }
+            if (!anySent) {
+                break;
+            }
+        }
+        return moved;
+    }
+
+    /** Moves up to {@code want} FE from source to sink, only as much as the sink really takes. */
+    private static int sendEnergy(IEnergyStorage source, IEnergyStorage sink, int want) {
+        int taken = source.extractEnergy(want, true);
+        int accepted = taken > 0 ? sink.receiveEnergy(taken, true) : 0;
+        if (accepted <= 0) {
+            return 0;
+        }
+        int drawn = source.extractEnergy(accepted, false);
+        return drawn > 0 ? sink.receiveEnergy(drawn, false) : 0;
+    }
+
     /** Server tick: notices target changes (block, state, comparator level) and updates neighbours and camouflage. */
     public void serverTick() {
         if (level == null) {
             return;
+        }
+        pushEnergy();
+        if ((level.getGameTime() + worldPosition.asLong()) % 10 == 0) {
+            syncStatus(computeStatus());
         }
         if (target == null) {
             if (!tickInitialized) {
@@ -559,12 +752,12 @@ public class RemoteInterfaceBlockEntity extends BlockEntity {
         }
     }
 
-    private void syncBoundBlockState(boolean bound) {
+    private void syncStatus(Status status) {
         if (level != null && !level.isClientSide()) {
             BlockState current = getBlockState();
-            if (current.hasProperty(RemoteInterfaceBlock.BOUND)
-                    && current.getValue(RemoteInterfaceBlock.BOUND) != bound) {
-                level.setBlock(worldPosition, current.setValue(RemoteInterfaceBlock.BOUND, bound), Block.UPDATE_ALL);
+            if (current.hasProperty(RemoteInterfaceBlock.STATUS)
+                    && current.getValue(RemoteInterfaceBlock.STATUS) != status) {
+                level.setBlock(worldPosition, current.setValue(RemoteInterfaceBlock.STATUS, status), Block.UPDATE_ALL);
             }
         }
     }
@@ -587,6 +780,8 @@ public class RemoteInterfaceBlockEntity extends BlockEntity {
         super.onLoad();
         if (level != null && !level.isClientSide()) {
             LIVE_INTERFACES.add(this);
+        } else if (level != null) {
+            CLIENT_INTERFACES.add(this);
         }
     }
 
@@ -594,6 +789,9 @@ public class RemoteInterfaceBlockEntity extends BlockEntity {
     public void setRemoved() {
         super.setRemoved();
         LIVE_INTERFACES.remove(this);
+        if (level != null && level.isClientSide()) {
+            CLIENT_INTERFACES.remove(this);
+        }
         invalidateProxyCapabilities();
     }
 
@@ -636,6 +834,7 @@ public class RemoteInterfaceBlockEntity extends BlockEntity {
             readChips(input, "TransferChips", transferChips);
             readChips(input, "UpgradeChips", upgradeChips);
             rotation = Math.floorMod(input.getInt("Rotation"), 4);
+            energyPush = input.getBoolean("EnergyPush");
             camo = read(input, "Camo", BlockState.CODEC);
             tickInitialized = false;
         } finally {
@@ -690,6 +889,9 @@ public class RemoteInterfaceBlockEntity extends BlockEntity {
         output.put("TransferChips", listOf(transferChips));
         output.put("UpgradeChips", listOf(upgradeChips));
         output.putInt("Rotation", rotation);
+        if (energyPush) {
+            output.putBoolean("EnergyPush", true);
+        }
         if (camo != null) {
             write(output, "Camo", BlockState.CODEC, camo);
         }

@@ -13,6 +13,7 @@ import org.jetbrains.annotations.Nullable;
 public final class StackData {
     public static final String LOCATION_KEY = "RemoteIOLocation";
     public static final String CAMO_KEY = "RemoteIOCamo";
+    public static final String PLAYER_KEY = "RemoteIOPlayer";
 
     @Nullable
     public static BoundLocation location(ItemStack stack) {
@@ -39,6 +40,24 @@ public final class StackData {
 
     public static void setCamo(ItemStack stack, BlockState state) {
         stack.getOrCreateTag().put(CAMO_KEY, NbtUtils.writeBlockState(state));
+    }
+
+    @Nullable
+    public static BoundPlayer player(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        if (tag == null || !tag.contains(PLAYER_KEY)) {
+            return null;
+        }
+        return BoundPlayer.CODEC.parse(NbtOps.INSTANCE, tag.get(PLAYER_KEY)).result().orElse(null);
+    }
+
+    public static void setPlayer(ItemStack stack, @Nullable BoundPlayer player) {
+        if (player == null) {
+            stack.removeTagKey(PLAYER_KEY);
+            return;
+        }
+        BoundPlayer.CODEC.encodeStart(NbtOps.INSTANCE, player).result()
+                .ifPresent(encoded -> stack.getOrCreateTag().put(PLAYER_KEY, encoded));
     }
 
     private StackData() {

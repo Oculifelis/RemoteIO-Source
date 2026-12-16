@@ -20,10 +20,14 @@ public class RemoteIO {
     public RemoteIO() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         RemoteIOConfig.init();
+        RemoteIOEvents.init();
         RemoteIORegistry.register(modBus);
         ChipRules.init();
         RemoteIORules.init();
         RemoteAccessSessions.init();
+        if (RemoteIOConfig.REMOTE_INVENTORY) {
+            RemoteInventoryEvents.init();
+        }
         RemoteIOViews.init();
         RemoteIOGameTests.init(modBus);
     }

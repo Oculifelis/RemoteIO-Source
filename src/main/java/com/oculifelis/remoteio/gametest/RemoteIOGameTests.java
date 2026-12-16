@@ -60,7 +60,7 @@ import java.util.function.Consumer;
 /** GameTests for Remote Interface binding, capability forwarding, loop/deny/unloaded guards, and utilities. */
 public final class RemoteIOGameTests {
     private static final Map<String, Consumer<GameTestHelper>> TESTS = new LinkedHashMap<>();
-    private static final Map<BlockPos, EnergyStorage> TEST_ENERGY_CELLS = new HashMap<>();
+    static final Map<BlockPos, EnergyStorage> TEST_ENERGY_CELLS = new HashMap<>();
 
     static {
         TESTS.put("binding_and_recursion_guard", RemoteIOGameTests::bindingAndRecursionGuard);
@@ -73,6 +73,10 @@ public final class RemoteIOGameTests {
         TESTS.put("lava_heater_fuels_furnace", RemoteIOGameTests::lavaHeaterFuelsFurnace);
         TESTS.put("pocket_gadget_validation", RemoteIOGameTests::pocketGadgetValidation);
         RemoteIOMoreGameTests.register(TESTS);
+        RemoteIONextGameTests.register(TESTS);
+        if (com.oculifelis.remoteio.RemoteIOConfig.REMOTE_INVENTORY) {
+            RemoteInventoryGameTests.register(TESTS);
+        }
     }
 
     public static void init(IEventBus modBus) {
@@ -170,8 +174,8 @@ public final class RemoteIOGameTests {
 
         helper.assertTrue(ifaceA.bind(chestLoc) == RemoteInterfaceBlockEntity.BindResult.BOUND,
                 "valid chest bind failed");
-        helper.assertTrue(level.getBlockState(absA).getValue(RemoteInterfaceBlock.BOUND),
-                "Remote Interface blockstate did not flip to bound=true");
+        helper.assertTrue(RemoteInterfaceBlock.isBound(level.getBlockState(absA)),
+                "Remote Interface blockstate did not flip to status bound");
         helper.assertTrue(ChipRules.all().size() >= 7, "data-driven chip table did not load all default chips");
         helper.succeed();
     }

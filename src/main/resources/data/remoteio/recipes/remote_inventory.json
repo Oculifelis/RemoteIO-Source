@@ -1,0 +1,9 @@
+{
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "remoteio:remote_inventory"
+    }
+  ],
+  "type": "remoteio:remote_inventory"
+}

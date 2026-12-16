@@ -28,9 +28,31 @@ public final class RemoteIOClient {
     public static void setup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             MenuScreens.register(RemoteIORegistry.REMOTE_INTERFACE_MENU.get(), RemoteInterfaceScreen::new);
+            if (com.oculifelis.remoteio.RemoteIOConfig.INTELLIGENT_WORKBENCH) {
+                @SuppressWarnings("unchecked")
+                net.minecraft.world.inventory.MenuType<net.minecraft.world.inventory.CraftingMenu> type =
+                        (net.minecraft.world.inventory.MenuType<net.minecraft.world.inventory.CraftingMenu>) (net.minecraft.world.inventory.MenuType<?>)
+                                RemoteIORegistry.INTELLIGENT_WORKBENCH_MENU.get();
+                MenuScreens.ScreenConstructor<net.minecraft.world.inventory.CraftingMenu, IntelligentWorkbenchScreen> screen =
+                        (menu, inventory, title) -> new IntelligentWorkbenchScreen(
+                                (com.oculifelis.remoteio.block.IntelligentWorkbenchMenu) menu, inventory, title);
+                MenuScreens.register(type, screen);
+            }
             ItemProperties.register(RemoteIORegistry.LOCATION_CHIP.get(), RemoteIO.id("bound"),
                     (stack, level, entity, seed) -> StackData.location(stack) != null ? 1.0F : 0.0F);
+            // Binding only exists with the Remote Inventory on; with it off the transmitter keeps its plain model.
+            if (com.oculifelis.remoteio.RemoteIOConfig.REMOTE_INVENTORY && RemoteIORegistry.WIRELESS_TRANSMITTER.isPresent()) {
+                ItemProperties.register(RemoteIORegistry.WIRELESS_TRANSMITTER.get(), RemoteIO.id("bound"),
+                        (stack, level, entity, seed) -> StackData.player(stack) != null ? 1.0F : 0.0F);
+            }
         });
+    }
+
+    @SubscribeEvent
+    public static void renderers(net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        if (com.oculifelis.remoteio.RemoteIOConfig.INTELLIGENT_WORKBENCH) {
+            event.registerBlockEntityRenderer(RemoteIORegistry.INTELLIGENT_WORKBENCH_BE.get(), IntelligentWorkbenchRenderer::new);
+        }
     }
 
     @SubscribeEvent

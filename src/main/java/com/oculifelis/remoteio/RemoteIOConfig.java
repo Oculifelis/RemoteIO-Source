@@ -16,6 +16,7 @@ public final class RemoteIOConfig {
     private static final ConfigValue<Boolean> FLUID_TRANSFER_V = feature("fluid_transfer");
     private static final ConfigValue<Boolean> ENERGY_TRANSFER_V = feature("energy_transfer");
     private static final ConfigValue<Boolean> REDSTONE_TRANSFER_V = feature("redstone_transfer");
+    private static final ConfigValue<Boolean> REMOTE_INVENTORY_V = feature("remote_inventory");
     private static final ConfigValue<Boolean> SKYLIGHT_V = block("skylight");
     private static final ConfigValue<Boolean> WATER_RESERVOIR_V = block("water_reservoir");
     private static final ConfigValue<Boolean> LAVA_HEATER_V = block("lava_heater");
@@ -29,6 +30,8 @@ public final class RemoteIOConfig {
     public static final boolean FLUID_TRANSFER = FLUID_TRANSFER_V.get();
     public static final boolean ENERGY_TRANSFER = ENERGY_TRANSFER_V.get();
     public static final boolean REDSTONE_TRANSFER = REDSTONE_TRANSFER_V.get();
+    /** Remote Inventory block and Wireless Transmitter binding. */
+    public static final boolean REMOTE_INVENTORY = REMOTE_INVENTORY_V.get();
     public static final boolean SKYLIGHT = SKYLIGHT_V.get();
     public static final boolean WATER_RESERVOIR = WATER_RESERVOIR_V.get();
     public static final boolean LAVA_HEATER = LAVA_HEATER_V.get();
