@@ -71,16 +71,16 @@ public class PocketGadgetItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        return activateBound(level, player, stack);
+        return activateBound(level, player, stack, context.getHand());
     }
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        return activateBound(level, player, stack);
+        return activateBound(level, player, stack, hand);
     }
 
-    private static InteractionResult activateBound(Level level, Player player, ItemStack stack) {
+    private static InteractionResult activateBound(Level level, Player player, ItemStack stack, InteractionHand hand) {
         BoundLocation loc = getLocation(stack);
         if (loc == null) {
             if (!level.isClientSide()) {
@@ -95,9 +95,12 @@ public class PocketGadgetItem extends Item {
                     player.blockPosition(),
                     player,
                     loc,
+                    loc.face(),
                     rules.pocketMaxRange(),
                     rules.pocketCrossDimension(),
-                    true
+                    true,
+                    null,
+                    hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND
             );
         }
         return InteractionResult.SUCCESS;

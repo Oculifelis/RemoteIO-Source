@@ -17,6 +17,10 @@
     {
       "id": "remoteio:intelligent_workbench",
       "required": false
+    },
+    {
+      "id": "remoteio:remote_inventory",
+      "required": false
     }
   ]
 }

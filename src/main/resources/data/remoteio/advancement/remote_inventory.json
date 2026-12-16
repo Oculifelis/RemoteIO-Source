@@ -1,0 +1,37 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "registry": "minecraft:item",
+      "value": "remoteio:remote_inventory"
+    }
+  ],
+  "parent": "remoteio:root",
+  "display": {
+    "icon": {
+      "id": "remoteio:remote_inventory"
+    },
+    "title": {
+      "translate": "advancements.remoteio.remote_inventory.title"
+    },
+    "description": {
+      "translate": "advancements.remoteio.remote_inventory.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "remoteio:remote_inventory"
+          }
+        ]
+      }
+    }
+  }
+}

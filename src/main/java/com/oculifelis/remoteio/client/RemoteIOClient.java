@@ -23,6 +23,23 @@ public final class RemoteIOClient {
     @SubscribeEvent
     public static void screens(RegisterMenuScreensEvent event) {
         event.register(RemoteIORegistry.REMOTE_INTERFACE_MENU.get(), RemoteInterfaceScreen::new);
+        if (com.oculifelis.remoteio.RemoteIOConfig.INTELLIGENT_WORKBENCH) {
+            @SuppressWarnings("unchecked")
+            net.minecraft.world.inventory.MenuType<net.minecraft.world.inventory.CraftingMenu> type =
+                    (net.minecraft.world.inventory.MenuType<net.minecraft.world.inventory.CraftingMenu>) (net.minecraft.world.inventory.MenuType<?>)
+                            RemoteIORegistry.INTELLIGENT_WORKBENCH_MENU.get();
+            net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<net.minecraft.world.inventory.CraftingMenu, IntelligentWorkbenchScreen> screen =
+                    (menu, inventory, title) -> new IntelligentWorkbenchScreen(
+                            (com.oculifelis.remoteio.block.IntelligentWorkbenchMenu) menu, inventory, title);
+            event.register(type, screen);
+        }
+    }
+
+    @SubscribeEvent
+    public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        if (com.oculifelis.remoteio.RemoteIOConfig.INTELLIGENT_WORKBENCH) {
+            event.registerBlockEntityRenderer(RemoteIORegistry.INTELLIGENT_WORKBENCH_BE.get(), IntelligentWorkbenchRenderer::new);
+        }
     }
 
     @SubscribeEvent

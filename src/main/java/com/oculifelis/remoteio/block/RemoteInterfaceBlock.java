@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,16 +30,21 @@ import org.jetbrains.annotations.Nullable;
  * Core Remote Interface block: proxies items, fluids, FE energy, redstone, and interactions to a bound block.
  */
 public class RemoteInterfaceBlock extends Block implements EntityBlock {
-    public static final BooleanProperty BOUND = BooleanProperty.create("bound");
+    public static final EnumProperty<RemoteInterfaceBlockEntity.Status> STATUS =
+            EnumProperty.create("status", RemoteInterfaceBlockEntity.Status.class);
+
+    public static boolean isBound(BlockState state) {
+        return state.getValue(STATUS) != RemoteInterfaceBlockEntity.Status.UNBOUND;
+    }
 
     public RemoteInterfaceBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(BOUND, false));
+        registerDefaultState(stateDefinition.any().setValue(STATUS, RemoteInterfaceBlockEntity.Status.UNBOUND));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(BOUND);
+        builder.add(STATUS);
     }
 
     @Override
@@ -58,27 +63,42 @@ public class RemoteInterfaceBlock extends Block implements EntityBlock {
             return InteractionResult.PASS;
         }
         if (ChipRules.isChip(stack)) {
-            if (!level.isClientSide()) {
-                RemoteInterfaceBlockEntity.InstallResult res = iface.installChip(stack);
-                switch (res) {
-                    case INSTALLED -> {
-                        player.sendOverlayMessage(Component.translatable("chat.remoteio.chip.installed",
-                                stack.getHoverName()));
-                        if (!player.getAbilities().instabuild) {
-                            stack.shrink(1);
-                        }
-                        return InteractionResult.SUCCESS;
+            if (level.isClientSide()) {
+                // The chips are synced, so the client can tell whether the server will take this one.
+                return iface.canInstallChip(stack) == RemoteInterfaceBlockEntity.InstallResult.INSTALLED
+                        ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+            }
+            RemoteInterfaceBlockEntity.InstallResult res = iface.installChip(stack);
+            switch (res) {
+                case INSTALLED -> {
+                    player.sendOverlayMessage(Component.translatable("chat.remoteio.chip.installed",
+                            stack.getHoverName()));
+                    ItemStack installed = stack.copyWithCount(1);
+                    ChipDefinition installedDef = ChipRules.of(installed);
+                    com.oculifelis.remoteio.RemoteIOEvents.post(new com.oculifelis.remoteio.RemoteIOEvents.ChipInstalled(
+                            player, (ServerLevel) level, pos.immutable(), installed,
+                            installedDef != null ? installedDef.capability() : ""));
+                    if (!player.getAbilities().instabuild) {
+                        stack.shrink(1);
                     }
-                    case FULL -> {
-                        player.sendOverlayMessage(Component.translatable("chat.remoteio.chip.full"));
-                        return InteractionResult.FAIL;
-                    }
-                    case INVALID -> {
-                        return InteractionResult.FAIL;
-                    }
+                    return InteractionResult.SUCCESS;
+                }
+                case FULL -> {
+                    player.sendOverlayMessage(Component.translatable("chat.remoteio.chip.full"));
+                    return InteractionResult.FAIL;
+                }
+                case INVALID -> {
+                    return InteractionResult.FAIL;
                 }
             }
             return InteractionResult.SUCCESS;
+        }
+        if (!player.isShiftKeyDown() && com.oculifelis.remoteio.RemoteInteraction.canUseHeld(stack)) {
+            ChipDefinition accessChip = iface.findChip(ChipDefinition.CAP_REMOTE_ACCESS);
+            BoundLocation target = iface.target();
+            if (accessChip != null && target != null) {
+                return remoteUse(level, pos, state, player, accessChip, target, iface.adjustSide(hitResult.getDirection()), hand);
+            }
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
@@ -94,12 +114,25 @@ public class RemoteInterfaceBlock extends Block implements EntityBlock {
         if (accessChip == null || target == null) {
             return InteractionResult.PASS;
         }
+        return remoteUse(level, pos, state, player, accessChip, target, iface.adjustSide(hitResult.getDirection()), null);
+    }
+
+    /**
+     * Passes the click to the bound block. The server never lets it fall through to the held item on this block,
+     * and the client predicts the same outcome from the synced link status and the chip's range.
+     */
+    private static InteractionResult remoteUse(Level level, BlockPos pos, BlockState state, Player player,
+                                               ChipDefinition accessChip, BoundLocation target, Direction face,
+                                               @Nullable InteractionHand hand) {
         if (level instanceof ServerLevel serverLevel) {
-            return RemoteInteraction.activate(serverLevel, pos, player, target,
-                    iface.adjustSide(hitResult.getDirection()),
-                    accessChip.maxRange(), accessChip.crossDimension(), false);
+            InteractionResult result = RemoteInteraction.activate(serverLevel, pos, player, target, face,
+                    accessChip.maxRange(), accessChip.crossDimension(), false,
+                    net.minecraft.core.GlobalPos.of(serverLevel.dimension(), pos.immutable()), hand);
+            return result instanceof InteractionResult.Fail || result.consumesAction() ? result : InteractionResult.SUCCESS;
         }
-        return InteractionResult.SUCCESS;
+        boolean reachable = state.getValue(STATUS) == RemoteInterfaceBlockEntity.Status.BOUND
+                && target.withinRange(level.dimension(), pos, accessChip.maxRange(), accessChip.crossDimension());
+        return reachable ? InteractionResult.SUCCESS : InteractionResult.FAIL;
     }
 
     @Override
@@ -113,12 +146,12 @@ public class RemoteInterfaceBlock extends Block implements EntityBlock {
 
     @Override
     protected boolean isSignalSource(BlockState state) {
-        return state.getValue(BOUND);
+        return isBound(state);
     }
 
     @Override
     public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
-        return state.getValue(BOUND)
+        return isBound(state)
                 && level.getBlockEntity(pos) instanceof RemoteInterfaceBlockEntity iface
                 && iface.hasRedstoneChip();
     }
@@ -141,7 +174,7 @@ public class RemoteInterfaceBlock extends Block implements EntityBlock {
 
     @Override
     protected boolean hasAnalogOutputSignal(BlockState state) {
-        return state.getValue(BOUND);
+        return isBound(state);
     }
 
     @Override

@@ -3,5 +3,6 @@
   "kind": "transfer",
   "capability": "energy",
   "max_range": 0,
-  "cross_dimension": true
+  "cross_dimension": true,
+  "push_rate": 1000
 }

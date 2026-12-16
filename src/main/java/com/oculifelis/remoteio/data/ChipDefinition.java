@@ -12,8 +12,12 @@ public record ChipDefinition(
         Kind kind,
         String capability,
         int maxRange,
-        boolean crossDimension
+        boolean crossDimension,
+        int pushRate
 ) {
+    /** Push rate used when a chip file leaves {@code push_rate} out. */
+    public static final int DEFAULT_PUSH_RATE = 1000;
+
     public enum Kind {
         TRANSFER,
         UPGRADE;
@@ -37,6 +41,7 @@ public record ChipDefinition(
         String capability = GsonHelper.getAsString(json, "capability").toLowerCase(Locale.ROOT);
         int maxRange = Math.max(0, GsonHelper.getAsInt(json, "max_range", 0));
         boolean crossDimension = GsonHelper.getAsBoolean(json, "cross_dimension", true);
-        return new ChipDefinition(item, kind, capability, maxRange, crossDimension);
+        int pushRate = Math.max(0, GsonHelper.getAsInt(json, "push_rate", DEFAULT_PUSH_RATE));
+        return new ChipDefinition(item, kind, capability, maxRange, crossDimension, pushRate);
     }
 }

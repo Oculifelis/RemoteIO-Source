@@ -1,0 +1,23 @@
+{
+  "parent": "remoteio:root",
+  "display": {
+    "icon": {
+      "id": "remoteio:location_chip"
+    },
+    "title": {
+      "translate": "advancements.remoteio.cross_dimension_link.title"
+    },
+    "description": {
+      "translate": "advancements.remoteio.cross_dimension_link.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bound": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

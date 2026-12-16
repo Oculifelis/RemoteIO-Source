@@ -7,3 +7,4 @@ libs/
 .idea/
 *.iml
 DECISIONS.md
+docs/MIGRATION_STATUS.md

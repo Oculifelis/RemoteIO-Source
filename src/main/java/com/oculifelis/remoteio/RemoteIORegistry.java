@@ -54,6 +54,14 @@ public final class RemoteIORegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<BoundLocation>> BOUND_LOCATION =
             COMPONENTS.registerComponentType("bound_location",
                     b -> b.persistent(BoundLocation.CODEC).networkSynchronized(BoundLocation.STREAM_CODEC));
+    /**
+     * Player a Wireless Transmitter or Remote Inventory is bound to. Always registered, even with the Remote Inventory
+     * switched off, because the Wireless Transmitter item model reads it; on its own it does nothing.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.oculifelis.remoteio.data.BoundPlayer>> BOUND_PLAYER =
+            COMPONENTS.registerComponentType("bound_player",
+                    b -> b.persistent(com.oculifelis.remoteio.data.BoundPlayer.CODEC)
+                            .networkSynchronized(com.oculifelis.remoteio.data.BoundPlayer.STREAM_CODEC));
     /** Block state stored on a Simple Camouflage Upgrade. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<BlockState>> CAMO_STATE =
             RemoteIOConfig.CAMOUFLAGE
@@ -61,9 +69,26 @@ public final class RemoteIORegistry {
                             b -> b.persistent(BlockState.CODEC).networkSynchronized(ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY)))
                     : DeferredHolder.create(Registries.DATA_COMPONENT_TYPE, RemoteIO.id("camo_state"));
 
+    public static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> RECIPE_SERIALIZERS =
+            DeferredRegister.create(Registries.RECIPE_SERIALIZER, RemoteIO.MOD_ID);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>,
+            net.minecraft.world.item.crafting.RecipeSerializer<com.oculifelis.remoteio.crafting.LocationChipCopyRecipe>>
+            LOCATION_CHIP_COPY = RECIPE_SERIALIZERS.register("location_chip_copy",
+                    () -> com.oculifelis.remoteio.crafting.LocationChipCopyRecipe.SERIALIZER);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>,
+            net.minecraft.world.item.crafting.RecipeSerializer<com.oculifelis.remoteio.crafting.RemoteInventoryRecipe>>
+            REMOTE_INVENTORY_RECIPE = !RemoteIOConfig.REMOTE_INVENTORY
+            ? DeferredHolder.create(Registries.RECIPE_SERIALIZER, RemoteIO.id("remote_inventory"))
+            : RECIPE_SERIALIZERS.register("remote_inventory",
+                    () -> com.oculifelis.remoteio.crafting.RemoteInventoryRecipe.SERIALIZER);
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, RemoteIO.MOD_ID);
     public static final DeferredHolder<MenuType<?>, MenuType<RemoteInterfaceMenu>> REMOTE_INTERFACE_MENU =
             MENUS.register("remote_interface", () -> new MenuType<>(RemoteInterfaceMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.oculifelis.remoteio.block.IntelligentWorkbenchMenu>> INTELLIGENT_WORKBENCH_MENU =
+            !RemoteIOConfig.INTELLIGENT_WORKBENCH
+            ? DeferredHolder.create(Registries.MENU, RemoteIO.id("intelligent_workbench"))
+            : MENUS.register("intelligent_workbench",
+                    () -> new MenuType<>(com.oculifelis.remoteio.block.IntelligentWorkbenchMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     // Core block
     public static final DeferredBlock<RemoteInterfaceBlock> REMOTE_INTERFACE = BLOCKS.registerBlock(
@@ -122,17 +147,32 @@ public final class RemoteIORegistry {
                     .sound(SoundType.METAL)
                     .requiresCorrectToolForDrops());
 
+    public static final DeferredBlock<com.oculifelis.remoteio.block.RemoteInventoryBlock> REMOTE_INVENTORY = !RemoteIOConfig.REMOTE_INVENTORY
+            ? DeferredBlock.createBlock(RemoteIO.id("remote_inventory"))
+            : BLOCKS.registerBlock(
+            "remote_inventory",
+            com.oculifelis.remoteio.block.RemoteInventoryBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(5.0F, 3.0F)
+                    .sound(SoundType.METAL)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(state -> state.getValue(com.oculifelis.remoteio.block.RemoteInventoryBlock.ACTIVE) ? 7 : 0));
+
     // Block items
     public static final DeferredItem<BlockItem> REMOTE_INTERFACE_ITEM = ITEMS.registerSimpleBlockItem(REMOTE_INTERFACE);
     public static final DeferredItem<BlockItem> SKYLIGHT_ITEM = item(RemoteIOConfig.SKYLIGHT, "skylight", () -> ITEMS.registerSimpleBlockItem(SKYLIGHT));
     public static final DeferredItem<BlockItem> WATER_RESERVOIR_ITEM = item(RemoteIOConfig.WATER_RESERVOIR, "water_reservoir", () -> ITEMS.registerSimpleBlockItem(WATER_RESERVOIR));
     public static final DeferredItem<BlockItem> LAVA_HEATER_ITEM = item(RemoteIOConfig.LAVA_HEATER, "lava_heater", () -> ITEMS.registerSimpleBlockItem(LAVA_HEATER));
+    public static final DeferredItem<com.oculifelis.remoteio.item.RemoteInventoryItem> REMOTE_INVENTORY_ITEM = item(RemoteIOConfig.REMOTE_INVENTORY, "remote_inventory",
+            () -> ITEMS.registerItem("remote_inventory",
+                    p -> new com.oculifelis.remoteio.item.RemoteInventoryItem(REMOTE_INVENTORY.get(), p.useBlockDescriptionPrefix())));
     public static final DeferredItem<BlockItem> INTELLIGENT_WORKBENCH_ITEM = item(RemoteIOConfig.INTELLIGENT_WORKBENCH, "intelligent_workbench", () -> ITEMS.registerSimpleBlockItem(INTELLIGENT_WORKBENCH));
 
     // Core items & components
     public static final DeferredItem<Item> BLANK_PLATE = ITEMS.registerSimpleItem("blank_plate");
-    public static final DeferredItem<Item> WIRELESS_TRANSMITTER = ITEMS.registerItem(
-            "wireless_transmitter", Item::new, p -> p.stacksTo(1));
+    public static final DeferredItem<com.oculifelis.remoteio.item.WirelessTransmitterItem> WIRELESS_TRANSMITTER = ITEMS.registerItem(
+            "wireless_transmitter", com.oculifelis.remoteio.item.WirelessTransmitterItem::new, p -> p.stacksTo(1));
     public static final DeferredItem<LocationChipItem> LOCATION_CHIP = ITEMS.registerItem(
             "location_chip", LocationChipItem::new, p -> p.stacksTo(1));
     public static final DeferredItem<PocketGadgetItem> POCKET_GADGET = item(RemoteIOConfig.REMOTE_ACCESS, "pocket_gadget",
@@ -178,6 +218,12 @@ public final class RemoteIORegistry {
             : BLOCK_ENTITIES.register("intelligent_workbench",
                     () -> new BlockEntityType<>(IntelligentWorkbenchBlockEntity::new, INTELLIGENT_WORKBENCH.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.oculifelis.remoteio.block.RemoteInventoryBlockEntity>> REMOTE_INVENTORY_BE =
+            !RemoteIOConfig.REMOTE_INVENTORY
+            ? DeferredHolder.create(Registries.BLOCK_ENTITY_TYPE, RemoteIO.id("remote_inventory"))
+            : BLOCK_ENTITIES.register("remote_inventory",
+                    () -> new BlockEntityType<>(com.oculifelis.remoteio.block.RemoteInventoryBlockEntity::new, REMOTE_INVENTORY.get()));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("remoteio",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.remoteio"))
@@ -197,6 +243,7 @@ public final class RemoteIORegistry {
                                 IO_TOOL,
                                 BLANK_PLATE,
                                 WIRELESS_TRANSMITTER,
+                                REMOTE_INVENTORY_ITEM,
                                 SKYLIGHT_ITEM,
                                 WATER_RESERVOIR_ITEM,
                                 LAVA_HEATER_ITEM,
@@ -221,6 +268,7 @@ public final class RemoteIORegistry {
         TABS.register(modBus);
         COMPONENTS.register(modBus);
         MENUS.register(modBus);
+        RECIPE_SERIALIZERS.register(modBus);
     }
 
     private RemoteIORegistry() {
