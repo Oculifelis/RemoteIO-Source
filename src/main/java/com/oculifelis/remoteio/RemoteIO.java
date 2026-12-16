@@ -18,11 +18,15 @@ public class RemoteIO {
 
     public RemoteIO(IEventBus modBus) {
         RemoteIOConfig.init();
+        RemoteIOEvents.init();
         RemoteIORegistry.register(modBus);
         ChipRules.init();
         RemoteIORules.init();
         RemoteAccessSessions.init();
         RemoteIOCapabilities.init(modBus);
+        if (RemoteIOConfig.REMOTE_INVENTORY) {
+            RemoteInventoryEvents.init();
+        }
         RemoteIOViews.init();
         RemoteIOGameTests.init(modBus);
     }

@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturge"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "remoteio:essentia_transfer_chip"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "ICI"
+  ],
+  "key": {
+    "B": {
+      "item": "remoteio:blank_plate"
+    },
+    "I": {
+      "item": "thaumaturge:tube"
+    },
+    "C": {
+      "item": "remoteio:location_chip"
+    }
+  },
+  "result": {
+    "id": "remoteio:essentia_transfer_chip",
+    "count": 1
+  }
+}

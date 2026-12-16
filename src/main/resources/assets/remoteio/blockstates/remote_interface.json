@@ -1,10 +1,16 @@
 {
   "variants": {
-    "bound=false": {
+    "status=unbound": {
       "model": "remoteio:block/remote_interface_unbound"
     },
-    "bound=true": {
+    "status=bound": {
       "model": "remoteio:block/remote_interface_bound"
+    },
+    "status=missing": {
+      "model": "remoteio:block/remote_interface_missing"
+    },
+    "status=refused": {
+      "model": "remoteio:block/remote_interface_refused"
     }
   }
 }

@@ -37,6 +37,7 @@ public class IntelligentWorkbenchBlockEntity extends BlockEntity {
         if (slot >= 0 && slot < GRID_SIZE) {
             grid.set(slot, stack);
             setChanged();
+            sendToClients();
         }
     }
 
@@ -56,6 +57,7 @@ public class IntelligentWorkbenchBlockEntity extends BlockEntity {
             grid.set(i, source.getCraftSlotItem(i).copy());
         }
         setChanged();
+        sendToClients();
         notifyOtherViewers(source);
     }
 
@@ -82,6 +84,23 @@ public class IntelligentWorkbenchBlockEntity extends BlockEntity {
             }
             notifyOtherViewers(null);
         }
+    }
+
+    /** Sends the grid to watching clients so the block top shows the stored items. */
+    private void sendToClients() {
+        if (level != null && !level.isClientSide()) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
     }
 
     @Override

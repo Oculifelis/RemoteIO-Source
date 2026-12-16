@@ -3,7 +3,6 @@ title: Fluids, energy and redstone
 chapter: field_guide
 icon: remoteio:fluid_transfer_chip
 order: 1
-items: remoteio:fluid_transfer_chip, remoteio:energy_transfer_chip, remoteio:redstone_transfer_chip
 ---
 # Fluids, energy and redstone
 

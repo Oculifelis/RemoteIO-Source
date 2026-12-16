@@ -21,6 +21,7 @@ public class RemoteInterfaceMenu extends AbstractContainerMenu {
     public static final int BUTTON_ROTATE_LEFT = 0;
     public static final int BUTTON_ROTATE_RIGHT = 1;
     public static final int BUTTON_UNBIND = 2;
+    public static final int BUTTON_ENERGY_PUSH = 3;
 
     public static final int TRANSFER_X = 8;
     public static final int UPGRADE_X = 116;
@@ -35,6 +36,8 @@ public class RemoteInterfaceMenu extends AbstractContainerMenu {
     private final RemoteInterfaceBlockEntity iface;
     private final DataSlot rotation;
     private final DataSlot bound;
+    /** 0 = no Energy Transfer Chip, 1 = push off, 2 = push on. */
+    private final DataSlot push;
 
     /** Client side: empty stand-in inventories, filled by the server's slot sync. */
     public RemoteInterfaceMenu(int containerId, Inventory playerInventory) {
@@ -86,12 +89,31 @@ public class RemoteInterfaceMenu extends AbstractContainerMenu {
             public void set(int value) {
             }
         } : DataSlot.standalone();
+        this.push = iface != null ? new DataSlot() {
+            @Override
+            public int get() {
+                if (iface.findChip(com.oculifelis.remoteio.data.ChipDefinition.CAP_ENERGY) == null) {
+                    return 0;
+                }
+                return iface.energyPush() ? 2 : 1;
+            }
+
+            @Override
+            public void set(int value) {
+            }
+        } : DataSlot.standalone();
         addDataSlot(this.rotation);
         addDataSlot(this.bound);
+        addDataSlot(this.push);
     }
 
     public int rotation() {
         return rotation.get();
+    }
+
+    /** 0 = no Energy Transfer Chip, 1 = push off, 2 = push on. */
+    public int pushState() {
+        return push.get();
     }
 
     public boolean isBound() {
@@ -101,7 +123,7 @@ public class RemoteInterfaceMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (iface == null) {
-            return id == BUTTON_ROTATE_LEFT || id == BUTTON_ROTATE_RIGHT || id == BUTTON_UNBIND;
+            return id >= BUTTON_ROTATE_LEFT && id <= BUTTON_ENERGY_PUSH;
         }
         if (id == BUTTON_ROTATE_LEFT) {
             iface.rotate(-1);
@@ -109,6 +131,13 @@ public class RemoteInterfaceMenu extends AbstractContainerMenu {
         }
         if (id == BUTTON_ROTATE_RIGHT) {
             iface.rotate(1);
+            return true;
+        }
+        if (id == BUTTON_ENERGY_PUSH) {
+            if (iface.findChip(com.oculifelis.remoteio.data.ChipDefinition.CAP_ENERGY) == null) {
+                return false;
+            }
+            iface.setEnergyPush(!iface.energyPush());
             return true;
         }
         if (id == BUTTON_UNBIND) {

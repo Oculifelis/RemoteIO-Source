@@ -25,12 +25,35 @@ public final class RemoteIOClient {
     @SubscribeEvent
     public static void screens(RegisterMenuScreensEvent event) {
         event.register(RemoteIORegistry.REMOTE_INTERFACE_MENU.get(), RemoteInterfaceScreen::new);
+        if (com.oculifelis.remoteio.RemoteIOConfig.INTELLIGENT_WORKBENCH) {
+            @SuppressWarnings("unchecked")
+            net.minecraft.world.inventory.MenuType<net.minecraft.world.inventory.CraftingMenu> type =
+                    (net.minecraft.world.inventory.MenuType<net.minecraft.world.inventory.CraftingMenu>) (net.minecraft.world.inventory.MenuType<?>)
+                            RemoteIORegistry.INTELLIGENT_WORKBENCH_MENU.get();
+            net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<net.minecraft.world.inventory.CraftingMenu, IntelligentWorkbenchScreen> screen =
+                    (menu, inventory, title) -> new IntelligentWorkbenchScreen(
+                            (com.oculifelis.remoteio.block.IntelligentWorkbenchMenu) menu, inventory, title);
+            event.register(type, screen);
+        }
+    }
+
+    @SubscribeEvent
+    public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        if (com.oculifelis.remoteio.RemoteIOConfig.INTELLIGENT_WORKBENCH) {
+            event.registerBlockEntityRenderer(RemoteIORegistry.INTELLIGENT_WORKBENCH_BE.get(), IntelligentWorkbenchRenderer::new);
+        }
     }
 
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> ItemProperties.register(RemoteIORegistry.LOCATION_CHIP.get(), RemoteIO.id("bound"),
-                (stack, level, entity, seed) -> stack.has(RemoteIORegistry.BOUND_LOCATION.get()) ? 1.0F : 0.0F));
+        event.enqueueWork(() -> {
+            ItemProperties.register(RemoteIORegistry.LOCATION_CHIP.get(), RemoteIO.id("bound"),
+                    (stack, level, entity, seed) -> stack.has(RemoteIORegistry.BOUND_LOCATION.get()) ? 1.0F : 0.0F);
+            ItemProperties.register(RemoteIORegistry.WIRELESS_TRANSMITTER.get(), RemoteIO.id("bound"),
+                    (stack, level, entity, seed) -> com.oculifelis.remoteio.RemoteIOConfig.REMOTE_INVENTORY
+                            && RemoteIORegistry.BOUND_PLAYER.isBound()
+                            && stack.has(RemoteIORegistry.BOUND_PLAYER.get()) ? 1.0F : 0.0F);
+        });
     }
 
     @SubscribeEvent

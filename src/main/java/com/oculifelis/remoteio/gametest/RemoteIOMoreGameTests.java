@@ -734,8 +734,8 @@ final class RemoteIOMoreGameTests {
         helper.assertTrue(menu.isBound(), "menu did not report bound state");
         helper.assertTrue(menu.clickMenuButton(player, RemoteInterfaceMenu.BUTTON_UNBIND), "unbind button refused");
         helper.assertTrue(iface.target() == null && !menu.isBound(), "unbind button did not clear target");
-        helper.assertFalse(helper.getBlockState(ifacePos).getValue(RemoteInterfaceBlock.BOUND),
-                "unbind did not flip blockstate bound=false");
+        helper.assertFalse(RemoteInterfaceBlock.isBound(helper.getBlockState(ifacePos)),
+                "unbind did not flip blockstate status unbound");
         helper.succeed();
     }
 

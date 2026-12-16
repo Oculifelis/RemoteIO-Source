@@ -1,0 +1,9 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "remoteio:remote_inventory"
+    }
+  ],
+  "type": "remoteio:remote_inventory"
+}

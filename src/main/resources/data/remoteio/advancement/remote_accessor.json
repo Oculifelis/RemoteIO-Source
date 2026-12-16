@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "remoteio:pocket_gadget"
+    }
+  ],
+  "parent": "remoteio:root",
+  "display": {
+    "icon": {
+      "id": "remoteio:pocket_gadget"
+    },
+    "title": {
+      "translate": "advancements.remoteio.remote_accessor.title"
+    },
+    "description": {
+      "translate": "advancements.remoteio.remote_accessor.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "remoteio:pocket_gadget"
+          }
+        ]
+      }
+    }
+  }
+}
